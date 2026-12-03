@@ -1,9 +1,28 @@
 # Agentic AI — Technical Challenges and Implementation
 
-## Interview answer (60 seconds)
-One of the major technical challenges during our conversational AI POC was integrating AI with existing insurance systems while maintaining security, accuracy and business governance. We evaluated an architecture using LangGraph for intent-based orchestration, Presidio for PII masking, MCP for controlled backend integration and RAG with pgvector for grounded responses. From a platform perspective, we explored LiteLLM for model routing and cost governance, human approval for sensitive transactions, and extending our centralized Jenkins delivery framework with AI evaluation gates. The objective was a secure and governed enterprise AI platform, rather than simply connecting a chatbot to an LLM.
+During our conversational AI POC, we wanted to provide a single conversational interface where customers could enquire about their insurance policies, submit service requests and check their claim status.
 
-**Scope:** POC and architecture evaluation. The following snippets are illustrative implementation patterns, not verified production code or evidence that every component was implemented. Supporting functions, dependencies, authentication and configuration are required.
+Initially, integrating an LLM with the chatbot looked relatively straightforward. However, when we started evaluating real business scenarios, we identified several technical challenges.
+
+For example, imagine a customer asking, "What is the status of my hospitalization claim, and does my policy cover the hospital expenses?"
+
+This single question requires two different capabilities. We need to retrieve the actual claim status from the claims management system and retrieve the policy coverage information from approved insurance documents.
+
+The first challenge was understanding the customer's intent and determining which backend services to invoke. To address this, we evaluated LangGraph as an orchestration framework, with a supervisor agent responsible for routing requests to specialized agents.
+
+The second challenge was data privacy. Customers may provide sensitive information during the conversation. We evaluated Microsoft Presidio to detect and mask PII before sending information to external LLMs.
+
+The third challenge was backend integration. We didn't want the LLM to have direct access to enterprise databases. Therefore, we evaluated MCP to expose authorized business capabilities through existing enterprise APIs.
+
+Another challenge was hallucination. We cannot allow the LLM to generate incorrect information about insurance coverage. To address this, we evaluated RAG with pgvector to retrieve relevant policy documents and ground the responses in approved enterprise knowledge.
+
+We also identified inference cost as a concern. Not every customer enquiry requires a powerful LLM. Therefore, we evaluated LiteLLM as a centralized gateway to manage model routing, token consumption and budgets.
+
+For sensitive transactions, such as claim approval, we evaluated human-in-the-loop workflows, where the agent prepares the information but an authorized business user makes the final decision.
+
+Finally, from a DevSecOps perspective, traditional application testing alone was not sufficient. We explored extending our Jenkins Shared Library to include AI-specific evaluation gates for prompt injection, PII leakage, hallucination, unauthorized tool execution and human approval bypass.
+
+The overall objective was to establish a secure, scalable and governed enterprise agentic AI platform rather than simply building a chatbot.
 
 ## 1. Intent classification and orchestration
 **Challenge:** A single chatbot must handle claims, new business and policy servicing without confusing workflows.
