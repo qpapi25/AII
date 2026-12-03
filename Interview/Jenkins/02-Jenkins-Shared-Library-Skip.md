@@ -1,150 +1,184 @@
 
-## 13. What If Application Teams Do Not Use the Shared Library?
+# Jenkins Shared Library — Mandatory Security Governance
 
-### Interview Answer — Natural Conversation
+## 1. Interview Answer — Natural Conversation
 
-In a shared services model, providing reusable libraries alone is not sufficient. We also need to establish centralized governance.
+Since we operate in a shared services model, we support multiple application teams through a centralized Jenkins platform.
 
-During project onboarding, we configure Jenkins jobs using approved pipeline templates and establish mandatory security checks in GitHub branch protection rules.
+We maintain common build functions, security scanning integrations, agent configurations and deployment functions in a centralized Jenkins Shared Library.
 
-Application teams can customize their application-specific build requirements, but they cannot bypass mandatory security and release controls.
+However, one of the challenges is ensuring that application teams cannot skip mandatory security scanning.
 
-For example, even if a project team develops its own Jenkinsfile without consuming our Shared Library, it cannot promote an artifact to production unless it satisfies the mandatory security checks and release approval requirements.
+To address this, we centrally manage Jenkins job configurations and pipeline definitions.
 
-We achieve this by restricting production deployment credentials, controlling artifact promotion and enforcing approved pipeline configurations.
+Whenever an application team triggers a build, Jenkins retrieves the approved pipeline definition from our centralized DevOps repository, rather than relying on a pipeline controlled entirely by the application team.
 
-The Shared Library provides standardization and reusability, while centralized governance ensures compliance.
+The centralized pipeline invokes the Shared Library, which contains mandatory security stages such as SonarQube, dependency scanning, secret scanning and Aqua container scanning.
+
+Application teams can provide application-specific parameters, such as the technology stack, repository, environment and deployment configuration, but they cannot disable mandatory security stages.
+
+We also restrict Jenkins job configuration and Replay permissions through role-based access control.
+
+If any mandatory security scan fails, Jenkins terminates the pipeline and prevents artifact promotion.
+
+This allows us to achieve centralized security governance while providing flexibility to individual project teams.
 
 ---
 
-## 14. How Do We Technically Enforce This?
+## 2. Real-Time Use Case
 
-We implement governance at multiple layers rather than relying only on the Jenkins Shared Library.
+Suppose we support three application teams:
+
+- Customer Service — Java
+- Payment Service — Python
+- Customer Portal — Node.js
+
+All three applications have different build requirements.
+
+However, the security requirements are common across all three projects.
+
+For example:
+
+- Every application must undergo source code scanning.
+- Every application must undergo dependency scanning.
+- Every repository must undergo secret scanning.
+- Every container image must undergo vulnerability scanning.
+- Every production release must satisfy approval requirements.
+
+Instead of allowing each application team to independently implement these controls, we maintain them centrally in our Jenkins Shared Library.
+
+The application team decides what application to build.
+
+The shared services team controls how the application is securely built, scanned and promoted.
+
+---
+
+## 3. How the Architecture Works
 
 ```mermaid
 flowchart TD
 
-    A[Application Developer]
-    B[GitHub Pull Request]
-    C[Branch Protection and CODEOWNERS]
-    D[Approved Jenkins CI Pipeline]
-    E[Mandatory Security Checks]
-    F{Security Checks Passed?}
-    G[Block Merge or Release]
-    H[Approved Artifact Promotion]
-    I[Production Release Approval]
-    J[Controlled Jenkins CD Pipeline]
-    K[Restricted Production IAM Role]
-    L[EKS Production Deployment]
+    A[Java Project]
+    B[Python Project]
+    C[Node.js Project]
 
-    A --> B --> C --> D --> E --> F
-    F -->|No| G
-    F -->|Yes| H --> I --> J --> K --> L
+    D[Jenkins Build Trigger]
 
-    classDef control fill:#dbeafe,stroke:#2563eb,color:#172554
-    classDef blocked fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
-    classDef approved fill:#dcfce7,stroke:#16a34a,color:#14532d
+    subgraph CONTROL["Shared Services Controlled"]
+        E[Central Jenkins Job Configuration]
+        F[Approved Pipeline Definition]
+        G[Jenkins Shared Library]
+        H[Dynamic Agent Selection]
+        I[Application Build]
+        J[Mandatory Security Scanning]
+        K{Security Policy Passed?}
+        L[Block Pipeline]
+        M[Approved Artifact Promotion]
+        N[Controlled CD Pipeline]
+    end
 
-    class C,D,E,I,J,K control
-    class G blocked
-    class H,L approved
+    O[EKS Deployment]
+
+    A & B & C --> D
+    D --> E --> F --> G
+    G --> H --> I --> J --> K
+    K -->|No| L
+    K -->|Yes| M --> N --> O
+
+    classDef project fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef governance fill:#ede9fe,stroke:#9333ea,color:#581c87
+    classDef security fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef failed fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+    classDef success fill:#dcfce7,stroke:#16a34a,color:#14532d
+
+    class A,B,C,D project
+    class E,F,G,H governance
+    class J,K security
+    class L failed
+    class M,N,O success
 ```
-
-### Layer 1 — GitHub Branch Protection
-
-During project onboarding, we configure GitHub branch protection rules or repository rulesets for protected branches such as main and release branches.
-
-We enforce the following controls:
-
-- Restrict direct commits to protected branches.
-- Require pull requests.
-- Require mandatory code reviews.
-- Require CODEOWNERS approval.
-- Require successful CI and security checks.
-- Restrict unauthorized bypass permissions.
-
-For example, if the SonarQube Quality Gate fails or Aqua identifies a policy violation, the required check fails and GitHub blocks the merge.
-
-The required checks must originate from an approved and trusted CI integration.
-
-### Example Mandatory Status Checks
-
-```text
-jenkins/build
-jenkins/unit-test
-jenkins/sonarqube-quality-gate
-jenkins/dependency-scan
-jenkins/secret-scan
-jenkins/container-security
-```
-
-These are illustrative check names. The actual names depend on the Jenkins and GitHub integration.
 
 ---
 
-### Layer 2 — Protect Jenkinsfile Changes Using CODEOWNERS
+## 4. How Do We Maintain the Central Repository?
 
-We maintain a CODEOWNERS file in each application repository.
+We maintain a centralized DevOps repository in GitHub.
 
-File: .github/CODEOWNERS
+The repository contains approved pipeline definitions, reusable Shared Library functions, Kubernetes agent templates and security integrations.
 
 ```text
-/Jenkinsfile              @enterprise/devops-team
-/jenkins/                 @enterprise/devops-team
-/Dockerfile               @enterprise/devops-team
-/terraform/               @enterprise/cloud-team
-/helm/                    @enterprise/platform-team
-/.github/                 @enterprise/devops-team
+enterprise-devops/
+│
+├── jenkins/
+│   ├── application-ci.Jenkinsfile
+│   ├── application-cd.Jenkinsfile
+│   └── infrastructure-ci.Jenkinsfile
+│
+├── vars/
+│   ├── securePipeline.groovy
+│   ├── javaBuild.groovy
+│   ├── pythonBuild.groovy
+│   ├── nodeBuild.groovy
+│   ├── sastScan.groovy
+│   ├── scaScan.groovy
+│   ├── secretScan.groovy
+│   ├── aquaScan.groovy
+│   ├── dockerBuild.groovy
+│   ├── publishToECR.groovy
+│   └── helmDeploy.groovy
+│
+├── resources/
+│   ├── agents/
+│   │   ├── maven-agent.yaml
+│   │   ├── python-agent.yaml
+│   │   ├── node-agent.yaml
+│   │   └── terraform-agent.yaml
+│   │
+│   └── policies/
+│       └── gitleaks.toml
+│
+├── jobs/
+│   └── application-jobs.groovy
+│
+└── README.md
 ```
 
-For example, if an application developer removes the Shared Library reference or disables a security scanning stage, the Jenkinsfile change requires approval from the designated DevOps code owners.
+The shared services team maintains this repository.
 
-CODEOWNERS must be combined with branch protection requiring code-owner approval.
-
-This prevents unauthorized modifications to protected pipeline configurations.
+Application teams consume the approved capabilities but cannot independently modify the centralized security implementation.
 
 ---
 
-### Layer 3 — Jenkins Job Configuration and RBAC
+## 5. How Do We Enforce Security When Jenkins Is Triggered?
 
-As a shared services team, we centrally manage Jenkins job configurations and access permissions.
+This is the most important part.
 
-During project onboarding, we configure the application repository, approved pipeline definition, build triggers, credentials and execution permissions.
+Normally, Jenkins can retrieve a Jenkinsfile directly from an application repository.
 
-Application teams are allowed to trigger builds and view pipeline results.
+However, if the application team controls that Jenkinsfile, they could potentially remove security scanning stages.
 
-However, they are not allowed to independently modify protected production deployment jobs, security controls or production credentials.
+To prevent this, we configure Jenkins to retrieve the approved pipeline definition from our centralized DevOps repository.
 
-| Permission | Application Team | Shared Services |
-|---|---|---|
-| Trigger application build | Yes | Yes |
-| View build logs | Yes | Yes |
-| Modify application code | Yes | As required |
-| Modify protected Jenkins jobs | No | Yes |
-| Modify Shared Library | No | Yes |
-| Disable security gates | No | Controlled change only |
-| Access production credentials | No | Restricted pipeline identity |
+For example, during project onboarding, we configure the Jenkins job as follows:
 
-We implement this using Jenkins folder-level permissions, Role-Based Access Control and centrally managed job configurations.
+| Jenkins Configuration | Value |
+|---|---|
+| Job Name | customer-service-ci |
+| Definition | Pipeline script from SCM |
+| SCM | Git |
+| Repository | Central DevOps repository |
+| Branch | Approved protected branch |
+| Script Path | jenkins/application-ci.Jenkinsfile |
 
-We can also automate project onboarding using Jenkins Job DSL.
+The application repository is checked out separately during pipeline execution.
+
+Therefore, when a developer triggers a build, Jenkins executes our centrally controlled pipeline, not an application-controlled Jenkinsfile.
 
 ---
 
-### Layer 4 — Shared Library Version Governance
+## 6. Centralized Jenkinsfile
 
-We maintain approved Shared Library versions in GitHub.
-
-For example:
-
-```text
-v1.0.0 - Initial pipeline framework
-v1.1.0 - Mandatory secret scanning
-v1.2.0 - Updated build agent images
-v1.3.0 - Enhanced container security
-```
-
-An application team consumes the approved version:
+File: jenkins/application-ci.Jenkinsfile
 
 ```groovy
 @Library('enterprise-devops@v1.3.0') _
@@ -152,319 +186,460 @@ An application team consumes the approved version:
 securePipeline(
     application: 'customer-service',
     technology: 'java',
-    deployment: 'eks'
+    repository: 'https://github.com/enterprise/customer-service.git',
+    branch: 'main'
 )
 ```
 
-However, an application team might attempt to use an older version that does not contain the latest security controls.
+This Jenkinsfile is maintained by the shared services team.
 
-To prevent this, we validate the library version through centrally controlled pipeline configurations or an independent mandatory compliance check.
+The application team cannot remove the Shared Library reference because it does not have permission to modify the centrally managed pipeline.
 
-For centrally managed pipelines, we can also disable the option to override the configured default library version.
-
-The application repository must not be able to modify or bypass the independent compliance validation.
+For multiple projects, we can use centrally managed project configurations or generate individual Jenkins jobs automatically.
 
 ---
 
-### Layer 5 — Mandatory Security Gates
+## 7. Mandatory Security Stages in the Shared Library
 
-We integrate security scanning into the approved CI pipeline.
-
-For example, SonarQube Quality Gate enforcement:
+File: vars/securePipeline.groovy
 
 ```groovy
-stage('SAST Scan') {
+def call(Map config) {
 
-    container('maven') {
+    def templates = [
+        java: 'agents/maven-agent.yaml',
+        python: 'agents/python-agent.yaml',
+        nodejs: 'agents/node-agent.yaml'
+    ]
 
-        withSonarQubeEnv('Enterprise-SonarQube') {
-            sh 'mvn sonar:sonar'
-        }
+    def template = templates[config.technology]
+
+    if (!template) {
+        error('Unsupported technology stack')
     }
 
-    timeout(time: 10, unit: 'MINUTES') {
-        waitForQualityGate abortPipeline: true
-    }
-}
-```
+    podTemplate(
+        yaml: libraryResource(template)
+    ) {
 
-If the Quality Gate fails, Jenkins stops the pipeline.
+        node(POD_LABEL) {
 
-Similarly, we configure mandatory controls for:
+            stage('Checkout Application') {
 
-- SAST
-- SCA
-- Secret scanning
-- IaC scanning
-- Container vulnerability scanning
-- SBOM generation
-- Artifact signing
-- DAST before production promotion
+                git(
+                    url: config.repository,
+                    branch: config.branch,
+                    credentialsId: 'application-scm'
+                )
+            }
 
-The production release pipeline independently validates the required security evidence.
+            stage('Secret Scanning') {
+                secretScan()
+            }
 
-This is important because an application-controlled Jenkinsfile must not be able to bypass a scan simply by removing a pipeline stage.
+            stage('Application Build') {
 
----
+                switch(config.technology) {
 
-### Layer 6 — Restrict ECR Artifact Promotion
+                    case 'java':
+                        javaBuild()
+                        break
 
-We separate development artifact publishing from approved production artifact promotion.
+                    case 'python':
+                        pythonBuild()
+                        break
 
-For example:
+                    case 'nodejs':
+                        nodeBuild()
+                        break
+                }
+            }
 
-```text
-Application CI Pipeline
-        |
-        v
-Development ECR Repository
-        |
-        v
-Security Scan and SBOM Validation
-        |
-        v
-Artifact Signing and Approval
-        |
-        v
-Approved Release ECR Repository
-        |
-        v
-Production Deployment Pipeline
-```
+            stage('SAST Scanning') {
+                sastScan(config.technology)
+            }
 
-Application build pipelines can publish images to development repositories using restricted IAM permissions.
+            stage('Dependency Scanning') {
+                scaScan(config.technology)
+            }
 
-Only the authorized artifact promotion pipeline can publish approved images to the release repository.
+            stage('Docker Image Build') {
+                dockerBuild(config)
+            }
 
-We also enable ECR tag immutability and deploy applications using immutable image digests.
+            stage('Container Security Scan') {
+                aquaScan(config)
+            }
 
-This ensures that the artifact deployed to production is the same artifact that was scanned and approved.
-
----
-
-### Layer 7 — Restrict Production Deployment Credentials
-
-This is one of the most important controls.
-
-Even if an application team creates its own Jenkinsfile, it should not have access to the production deployment IAM role.
-
-We maintain separate identities for:
-
-| Pipeline | IAM Role |
-|---|---|
-| Application build | jenkins-build-role |
-| Development deployment | jenkins-dev-deploy-role |
-| SIT deployment | jenkins-sit-deploy-role |
-| Artifact promotion | jenkins-artifact-promotion-role |
-| Production deployment | jenkins-prod-deploy-role |
-
-The production deployment role is accessible only to the authorized CD pipeline.
-
-For Jenkins agents running on EKS Fargate, we can use IAM Roles for Service Accounts (IRSA).
-
-### Production Deployment Service Account
-
-```yaml
-apiVersion: v1
-kind: ServiceAccount
-metadata:
-  name: jenkins-prod-deploy
-  namespace: jenkins-prod
-  annotations:
-    eks.amazonaws.com/role-arn: arn:aws:iam::ACCOUNT_ID:role/jenkins-prod-deploy-role
-```
-
-### IAM Role Trust Policy
-
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Effect": "Allow",
-      "Principal": {
-        "Federated": "arn:aws:iam::ACCOUNT_ID:oidc-provider/OIDC_PROVIDER"
-      },
-      "Action": "sts:AssumeRoleWithWebIdentity",
-      "Condition": {
-        "StringEquals": {
-          "OIDC_PROVIDER:aud": "sts.amazonaws.com",
-          "OIDC_PROVIDER:sub": "system:serviceaccount:jenkins-prod:jenkins-prod-deploy"
-        }
-      }
-    }
-  ]
-}
-```
-
-We restrict who can create pods using this service account and who can modify the production agent templates.
-
-The production namespace and deployment jobs must be isolated from application-controlled pipelines.
-
-The deployment role also requires appropriate EKS access and Kubernetes RBAC permissions.
-
-Simply knowing the IAM role name does not provide access to production.
-
----
-
-### Layer 8 — Production Release Approval
-
-Before deploying to production, we validate the release evidence.
-
-For example:
-
-- Approved change request.
-- Successful CI pipeline.
-- Security scan results.
-- Approved artifact digest.
-- Valid artifact signature.
-- Required SIT and UAT results.
-- Authorized release approval.
-
-A simplified Jenkins approval stage:
-
-```groovy
-stage('Production Approval') {
-
-    input(
-        message: 'Approve production deployment?',
-        submitter: 'production-release-approvers'
-    )
-}
-```
-
-The approval group must be centrally managed.
-
-After approval, the controlled CD pipeline deploys the approved artifact.
-
-```groovy
-stage('Production Deployment') {
-
-    container('helm') {
-
-        sh '''
-            helm upgrade --install customer-service ./chart \
-              --namespace customer-service \
-              --set-string image.digest="$APPROVED_IMAGE_DIGEST" \
-              --atomic \
-              --timeout 10m
-        '''
-    }
-}
-```
-
-The Helm chart must support digest-based image references.
-
-The approval must be associated with the specific artifact and release evidence, rather than being a generic approval for any deployment.
-
----
-
-## 15. Real-Time Scenario — Application Team Bypasses Shared Library
-
-Suppose one application team decides to maintain its own Jenkinsfile instead of consuming our centralized Shared Library.
-
-The developer removes the following reference:
-
-```groovy
-@Library('enterprise-devops@v1.3.0') _
-```
-
-The developer then creates a simple pipeline:
-
-```groovy
-pipeline {
-
-    agent any
-
-    stages {
-
-        stage('Build') {
-            steps {
-                sh 'mvn clean package'
+            stage('Artifact Promotion') {
+                publishToECR(config)
             }
         }
     }
 }
 ```
 
-This pipeline performs the application build but does not execute mandatory security scanning.
+The security stages are mandatory.
 
-What happens in our shared services model?
+We do not provide application-controlled parameters such as:
 
-First, the Jenkinsfile change requires DevOps CODEOWNERS approval.
+```groovy
+skipSecurity = true
+skipAqua = true
+skipSonar = true
+```
 
-Second, GitHub requires successful security status checks from the approved CI integration.
+Application teams can select their technology stack, but they cannot disable the applicable security controls.
 
-Third, even if the team successfully builds the application using its own pipeline, it cannot publish directly to the approved production release repository.
-
-Fourth, the production CD pipeline validates the mandatory security evidence and approved artifact digest.
-
-Finally, the application pipeline does not have access to the production deployment IAM role.
-
-Therefore, the application team cannot bypass the mandatory production release controls.
-
-This is how we implement defense in depth across GitHub, Jenkins, ECR, IAM and Kubernetes.
+The example assumes the supporting functions and agent templates contain the necessary tools and integrations.
 
 ---
 
-## 16. What If a Project Has a Special Requirement?
+## 8. How Does Jenkins Block the Pipeline?
 
-We do not force every project to use exactly the same build commands.
+For example, consider the SonarQube security scanning function.
 
-For example, a project might require:
+File: vars/sastScan.groovy
 
-- A different Java version.
-- A specialized Python environment.
+```groovy
+def call(String technology) {
+
+    if (technology == 'java') {
+
+        container('maven') {
+
+            withSonarQubeEnv('Enterprise-SonarQube') {
+
+                sh 'mvn sonar:sonar'
+            }
+        }
+
+        timeout(time: 10, unit: 'MINUTES') {
+
+            waitForQualityGate abortPipeline: true
+        }
+
+    } else {
+
+        error("Approved SAST integration required for ${technology}")
+    }
+}
+```
+
+If the SonarQube Quality Gate fails, Jenkins fails the pipeline.
+
+The subsequent artifact promotion stage will not execute.
+
+Similarly, we configure Aqua to fail the pipeline when the container image violates the approved security policy.
+
+The scanner integration must return a failure or explicitly terminate the pipeline when a mandatory policy fails.
+
+Missing scan results, scanner errors and timeouts must also block promotion.
+
+For Python and Node.js, we implement their approved SAST integrations rather than silently skipping the scan.
+
+---
+
+## 9. What If the Developer Removes the Shared Library?
+
+Suppose the developer creates a Jenkinsfile inside the application repository and removes the following line:
+
+```groovy
+@Library('enterprise-devops@v1.3.0') _
+```
+
+In our centrally managed Jenkins architecture, this does not affect the approved pipeline.
+
+Why?
+
+Because Jenkins is configured to retrieve the pipeline definition from the centralized DevOps repository.
+
+The application repository is checked out only for application source code and approved build inputs.
+
+Jenkins does not execute the application repository's Jenkinsfile as its pipeline definition.
+
+Therefore, removing the Shared Library reference from the application repository does not bypass our mandatory security controls.
+
+---
+
+## 10. How Do We Restrict Jenkins Permissions?
+
+We configure Jenkins RBAC to separate application team permissions from shared services administration.
+
+| Jenkins Permission | Application Team | Shared Services |
+|---|---|---|
+| View jobs | Allowed | Allowed |
+| Trigger builds | Allowed | Allowed |
+| View build logs | Allowed | Allowed |
+| Configure protected jobs | Restricted | Allowed |
+| Create privileged jobs | Restricted | Controlled |
+| Replay protected pipelines | Restricted | Controlled |
+| Modify Shared Library | Restricted | Allowed |
+| Manage credentials | Restricted | Authorized administrators |
+| Modify security stages | Restricted | Controlled |
+| Access production deployment credentials | Restricted | Authorized CD pipeline |
+
+For example, we restrict the following Jenkins permissions:
+
+- Job/Configure
+- Job/Create in protected folders
+- Run/Replay
+- Credentials management
+- Overall/Administer
+
+Application teams can trigger approved jobs but cannot modify their pipeline source, disable security stages or replace the approved Shared Library.
+
+---
+
+## 11. How Do We Configure the Shared Library in Jenkins?
+
+Navigate to:
+
+Manage Jenkins
+  → System
+  → Global Trusted Pipeline Libraries
+
+Example configuration:
+
+| Configuration | Value |
+|---|---|
+| Library Name | enterprise-devops |
+| Default Version | v1.3.0 |
+| Retrieval Method | Modern SCM |
+| Repository | Central DevOps repository |
+| Credentials | Approved SCM credentials |
+| Allow Default Version Override | Disabled |
+
+For this configuration, the centrally managed Jenkinsfile can use:
+
+```groovy
+@Library('enterprise-devops') _
+```
+
+Jenkins uses the centrally configured default version.
+
+We can also enable Load implicitly if required.
+
+However, loading a Shared Library does not automatically execute its security functions.
+
+Mandatory execution is enforced through the centrally controlled pipeline definition.
+
+Trusted Shared Libraries have elevated privileges, so repository write access must be tightly restricted.
+
+---
+
+## 12. How Do We Automate Project Onboarding?
+
+Instead of manually configuring Jenkins jobs for every application, we can use Jenkins Job DSL.
+
+For example, when a new Java project is onboarded, shared services creates a Jenkins job using the approved pipeline definition.
+
+```groovy
+pipelineJob('customer-service-ci') {
+
+    description(
+        'Centrally managed secure CI pipeline'
+    )
+
+    definition {
+
+        cpsScm {
+
+            scm {
+
+                git {
+
+                    remote {
+
+                        url(
+                            'https://github.com/enterprise/enterprise-devops.git'
+                        )
+
+                        credentials('devops-scm')
+                    }
+
+                    branch('*/main')
+                }
+            }
+
+            scriptPath(
+                'jenkins/application-ci.Jenkinsfile'
+            )
+
+            lightweight(true)
+        }
+    }
+}
+```
+
+The Job DSL seed job is maintained by shared services.
+
+Application teams do not have permission to modify the generated protected jobs.
+
+This allows us to standardize project onboarding and apply consistent security governance across multiple projects.
+
+---
+
+## 13. What If the Application Team Writes Its Own Pipeline?
+
+An application team may have a specialized requirement that is not supported by the standard Shared Library.
+
+For example, an AI application may require:
+
+- Python model evaluation.
+- Prompt regression testing.
+- RAG evaluation.
 - Custom integration testing.
-- AI model evaluation.
-- Additional database migration steps.
-- Vendor-specific deployment tools.
+- Additional security validation.
 
-We assess the requirement and either extend the Shared Library or approve an alternative pipeline implementation.
+We assess the requirement and extend the centralized Shared Library where appropriate.
 
-However, the alternative pipeline must still satisfy the mandatory security, artifact promotion and production release controls.
+If an alternative pipeline is approved, it must still satisfy mandatory security controls.
 
-This gives application teams flexibility without compromising enterprise governance.
+Most importantly, application-controlled pipelines do not have access to production deployment credentials or approved artifact promotion identities.
 
----
+The controlled release pipeline independently validates the required security evidence against the exact artifact digest.
 
-## 17. Key Benefits of the Shared Services Model
-
-- Develop once and reuse across multiple projects.
-- Centralize engineering standards.
-- Standardize build environments.
-- Simplify Maven, Python and Terraform upgrades.
-- Centralize security scanning integrations.
-- Reduce pipeline duplication.
-- Accelerate project onboarding.
-- Prevent unauthorized production deployments.
-- Improve auditability and regulatory compliance.
-- Enable application team independence.
+If the evidence is missing, the artifact cannot be promoted.
 
 ---
 
-## 18. Final Interview Summary
+## 14. Real-Time Scenario — Cybersecurity Introduces a New Control
 
-In our shared services model, we provide reusable engineering capabilities through a centralized Jenkins Shared Library.
+Suppose cybersecurity introduces mandatory SBOM generation for all container images.
 
-Application teams consume these capabilities based on their technology and deployment requirements.
+Without a Shared Library, every application team would need to modify its individual Jenkinsfile.
 
-However, we do not rely solely on the Shared Library for security enforcement.
+In our shared services model, we introduce a reusable function centrally.
 
-We implement governance across GitHub branch protection, CODEOWNERS, Jenkins RBAC, mandatory security gates, ECR artifact promotion, IAM permissions and production release approvals.
+File: vars/generateSBOM.groovy
 
-This allows us to provide flexibility to application teams while maintaining centralized security and release governance.
+```groovy
+def call(String image) {
 
-Our objective is centralized governance with decentralized application delivery.
+    container('syft') {
+
+        withEnv(["SCAN_IMAGE=${image}"]) {
+
+            sh '''
+                syft "$SCAN_IMAGE" \
+                    -o cyclonedx-json > sbom.json
+            '''
+        }
+    }
+
+    archiveArtifacts artifacts: 'sbom.json'
+}
+```
+
+We then add the mandatory stage to the centralized pipeline.
+
+```groovy
+stage('Generate SBOM') {
+    generateSBOM(approvedImageReference)
+}
+```
+
+We update the agent template to include the approved Syft scanner.
+
+We validate the changes against representative applications and release an approved Shared Library version.
+
+Once the centrally controlled jobs adopt that version, the applicable project teams automatically execute the new security stage.
+
+This is one of the biggest advantages of maintaining centralized Shared Libraries.
+
+---
+
+## 15. Additional Production Security Controls
+
+Jenkins-level enforcement is our primary pipeline governance mechanism.
+
+However, we also implement additional controls to prevent alternative deployment paths.
+
+| Security Layer | Responsibility |
+|---|---|
+| Jenkins Shared Library | Reusable mandatory security functions |
+| Central Pipeline Definition | Mandatory execution of security stages |
+| Jenkins RBAC | Prevent unauthorized pipeline modifications |
+| ECR IAM Permissions | Restrict approved artifact promotion |
+| Artifact Signature | Verify artifact authenticity |
+| Production IAM Role | Restrict production deployments |
+| Kubernetes RBAC | Restrict cluster deployment permissions |
+| Release Evidence Validation | Verify mandatory security results |
+
+Application-controlled build code must run with isolated, least-privilege identities.
+
+Production credentials must never be exposed to application-controlled build stages.
+
+For EKS Fargate, we can use separate service accounts and IRSA roles for build, artifact promotion and deployment workloads.
+
+Privileged Docker-in-Docker is not supported on Fargate, so an approved external image build service such as AWS CodeBuild can be used.
+
+---
+
+## 16. Interview Follow-Up Questions
+
+### Q: Does Jenkins automatically enforce Shared Library usage?
+
+No. Jenkins can automatically load a Shared Library, but that does not guarantee that its functions are executed.
+
+We enforce execution through centrally managed pipeline definitions and restricted Jenkins permissions.
+
+### Q: What happens if the developer skips Aqua scanning?
+
+The application team cannot remove the mandatory Aqua stage from the centrally controlled pipeline.
+
+If Aqua scanning fails or its results are missing, artifact promotion is blocked.
+
+### Q: Can application teams customize their pipelines?
+
+Yes. We allow application-specific build parameters and approved extensions, but mandatory security controls remain centrally governed.
+
+### Q: How do you upgrade security controls across multiple projects?
+
+We update the centralized Shared Library, validate the changes, release an approved version and roll it out through centrally managed Jenkins jobs.
+
+### Q: Why do you use Jenkins Job DSL?
+
+We use Job DSL to automate project onboarding and create standardized Jenkins jobs that reference approved pipeline definitions.
+
+### Q: What if someone triggers a different Jenkins job?
+
+That job should not have access to approved artifact promotion or production deployment credentials.
+
+The controlled release pipeline independently validates the required security evidence.
+
+---
+
+## 17. Final Interview Summary — 30 Seconds
+
+In our shared services model, we use Jenkins Shared Libraries to standardize common build, security and deployment activities across multiple application teams.
+
+However, we don't allow application teams to independently control mandatory security stages.
+
+We centrally manage Jenkins job configurations using approved pipeline definitions and Job DSL.
+
+Whenever a build is triggered, Jenkins invokes our centralized Shared Library and executes the applicable mandatory security controls.
+
+We restrict job modification and Replay permissions through Jenkins RBAC.
+
+If security scanning fails or the required evidence is missing, we block artifact promotion.
+
+This is how we achieve centralized security governance without restricting application teams from developing their business functionality.
 
 ---
 
 ## Technical Accuracy Note
 
-These configurations represent a recommended enterprise implementation pattern.
+These configurations are reference implementations.
 
-Jenkins Shared Library usage is not automatically mandatory.
+Jenkins Shared Library usage alone does not guarantee security enforcement.
 
-Effective enforcement requires independent security validation, protected pipeline configurations, restricted credentials and controlled artifact promotion.
+The effective controls are centrally managed pipeline definitions, restricted Jenkins permissions, isolated execution identities, fail-closed security gates and independent artifact promotion validation.
 
-The actual implementation depends on the organization's Jenkins configuration, GitHub rulesets, IAM policies, Kubernetes RBAC and cybersecurity requirements.
+The example functions, scanner integrations and job configurations must be adapted and validated before production use.
+```
+ 
+**The key interview point:** We don't enforce security simply by asking developers to use the Shared Library. We enforce it by controlling which pipeline Jenkins executes whenever a build is triggered.
+
+The Markdown above is ready to copy into your repository. It describes the recommended architecture rather than verified configurations from your existing Jenkins environment.
