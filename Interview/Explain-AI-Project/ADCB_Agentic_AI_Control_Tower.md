@@ -1,35 +1,5 @@
 #  Enterprise Agentic AI Control Tower
-
-**Proposed architecture, technical follow-up and implementation guide**
-
-## Part 1 — Email to interviewer
-
-**Subject:** Technical Follow-up – Enterprise Agentic AI Control Tower | Architecture and Implementation Approach
-
-Hi,
-
-Thank you for your time and the valuable technical discussion today. I appreciate the opportunity to understand BANK's existing Agentic AI ecosystem, particularly the operational challenges associated with managing more than 200 agents across 75 production use cases.
-
-Following our discussion, I wanted to share a structured technical proposal outlining how I would approach the design and implementation of a centralized Agentic AI Control Tower using the existing Azure technology stack.
-
-My proposed approach focuses on centralized agent observability using OpenTelemetry and Arize Phoenix; infrastructure and application monitoring using Dynatrace, Application Insights and Azure Log Analytics; business outcome monitoring; incident correlation and root cause analysis; LLM consumption and cost governance; agent lifecycle management and evaluation; Grafana dashboards and proactive alerting; and security and auditability.
-
-I have also outlined a practical implementation roadmap covering Day 1, Day 5 and Day 10, including how I would allocate the five engineers across parallel workstreams. The proposed solution includes practical troubleshooting scenarios, architecture diagrams, instrumentation examples, business KPI calculations, cost governance and incident management workflows.
-
-My objective would be to leverage the existing technology investments and establish a standardized operational framework that provides visibility into not only infrastructure health but also agent reliability, business accuracy, operational cost and measurable business outcomes.
-
-The initial focus would be to deliver a functional Control Tower MVP without disrupting existing production applications, followed by a phased onboarding of the remaining agents.
-
-I remain very interested in the opportunity and would welcome the chance to discuss this approach in greater technical detail.
-
-Thank you again for your time and consideration.
-
-Best regards,  
-Satheesh
-
----
-
-## Part 2 — Technical proposal
+## Part 1 — Technical proposal
 
 ### 1. Scope and assumptions
 
