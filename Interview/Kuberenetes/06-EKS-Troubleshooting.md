@@ -153,3 +153,89 @@ kubectl get events -n <namespace> --sort-by=.lastTimestamp
 ```bash
 kubectl logs <pod-name> -n <namespace> -c <init-container-name>
 ```
+
+
+
+
+
+## Kubernetes Self-Healing Mechanism
+
+Kubernetes has a built-in self-healing mechanism, but first, we need to understand whether the failure is at the container level or the pod level.
+
+### 1. Container-Level Failure
+
+If the application container crashes or becomes unhealthy, the kubelet is responsible for restarting the container based on its restart policy.
+
+For example, in our deployment configuration, we define a liveness probe that checks the application health endpoint every 10 seconds.
+
+If three consecutive health checks fail, the kubelet terminates and restarts the container within the same pod.
+
+In this scenario, the pod IP and pod identity remain unchanged, but the container restart count increases.
+
+```yaml
+restartPolicy: Always
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8080
+  periodSeconds: 10
+  failureThreshold: 3
+```
+
+### 2. Pod-Level Failure
+
+However, if the entire pod is deleted or permanently fails, the ReplicaSet Controller takes responsibility.
+
+For example, if we configure three replicas and one pod fails permanently, the ReplicaSet Controller creates a replacement pod to maintain the desired replica count.
+
+Since we use EKS Fargate, AWS provisions the required compute infrastructure for the replacement pod.
+
+The new pod receives a new identity and typically a new private IP address.
+
+### 3. What If the Container Keeps Restarting?
+
+If the container repeatedly fails after restarting, Kubernetes introduces an increasing delay between restart attempts, which we commonly see as CrashLoopBackOff.
+
+In this situation, I check the previous container logs, pod events, memory limits, liveness probes and application dependencies to identify the actual root cause.
+
+Kubernetes provides automatic recovery, but it cannot automatically fix an underlying application defect or incorrect configuration.
+
+---
+
+## Self-Healing Architecture
+
+```mermaid
+flowchart TD
+    A[Application Failure]
+    B{Failure Level}
+
+    A --> B
+
+    B -->|Container Failure| C[kubelet]
+    C --> D[Restart Container]
+    D --> E[Same Pod and IP]
+
+    B -->|Entire Pod Failure| F[ReplicaSet Controller]
+    F --> G[Create Replacement Pod]
+    G --> H[Fargate Provisions Compute]
+    H --> I[New Pod and Private IP]
+
+    classDef failure fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+    classDef recovery fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef success fill:#dcfce7,stroke:#16a34a,color:#14532d
+
+    class A,B failure
+    class C,D,F,G,H recovery
+    class E,I success
+```
+
+## Troubleshooting Commands
+
+```bash
+kubectl describe pod <pod-name> -n <namespace>
+
+kubectl logs <pod-name> -n <namespace> --previous
+
+kubectl get events -n <namespace>
+```
