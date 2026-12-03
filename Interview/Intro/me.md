@@ -1,4 +1,4 @@
-1. Introduction
+**1. Introduction**
 
 First of all, thank you for giving me this opportunity to introduce myself.
 I have around 16 years of experience in enterprise infrastructure, solution architecture, cloud engineering, DevOps and platform modernization, primarily within banking, insurance and financial services.
@@ -9,7 +9,7 @@ Throughout my career, I have continuously evolved with emerging technologies, st
 
 My core strength is understanding business requirements and translating them into secure, scalable, reliable and automated enterprise technology solutions.
 
-2. Career Journey – LIC and Citi Bank
+**2. Career Journey – LIC and Citi Bank**
 Going back to the beginning of my career, around 16 years ago, I started with LIC of India as a System Engineer, where I was responsible for Linux administration, infrastructure management and automation.
 
 That experience gave me a strong technical foundation in operating systems, networking, infrastructure and production support.
@@ -20,7 +20,9 @@ My responsibilities included establishing CI/CD pipelines, automating build and 
 As I progressed in my role, I also took on technical leadership responsibilities, leading DevOps engineering activities across multiple projects and introducing reusable automation practices.
 
 This was an important transition in my career, where I moved from traditional infrastructure management towards automation and modern software delivery practices.
-3. Transition to Standard Chartered
+
+**3. Transition to Standard Chartered**
+   
 Following my experience at Citi, , I joined Standard Chartered Bank in Singapore as a Solution Architect. My responsibilities were not limited to solution architecture. I was also actively involved in technology innovation, cloud adoption, proof-of-concept development and infrastructure modernization.
 
 Back in 2017, when cloud adoption was still at an early stage in many banking environments, I was among the first engineers within my team with cloud knowledge and practical exposure.
@@ -30,7 +32,8 @@ I proactively explored cloud technologies, conducted proof of concepts and evalu
 One of my key achievements was migrating the Temenos banking platform towards a hybrid cloud architecture, which further strengthened my expertise in cloud engineering and enterprise modernization.
 
 
-3. AXA Insurance / HSBC Life – Current Roles and Responsibilities
+**4. AXA Insurance / HSBC Life – Current Roles and Responsibilities**
+   
 Following that, in September 2020, I joined AXA Insurance Singapore, which was subsequently acquired by HSBC in 2022.
 
 I played a key role in the technology migration from AXA to HSBC under the Technology Services Agreement (TSA), migrating and modernizing business-critical insurance applications across AWS, Azure and hybrid cloud environments.
