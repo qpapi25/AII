@@ -1,13 +1,6 @@
-<<<<<<< HEAD
 # Agentic AI — Technical Challenges and Implementation
 
 ## Interview answer (60 seconds)
-=======
-Agentic AI — Technical Challenges and Implementation
-Interview answer (60 seconds)
-
-
->>>>>>> e6fc5087c55746e2429f59ac5742c45f0686b22d
 One of the major technical challenges during our conversational AI POC was integrating AI with existing insurance systems while maintaining security, accuracy and business governance. We evaluated an architecture using LangGraph for intent-based orchestration, Presidio for PII masking, MCP for controlled backend integration and RAG with pgvector for grounded responses. From a platform perspective, we explored LiteLLM for model routing and cost governance, human approval for sensitive transactions, and extending our centralized Jenkins delivery framework with AI evaluation gates. The objective was a secure and governed enterprise AI platform, rather than simply connecting a chatbot to an LLM.
 
 **Scope:** POC and architecture evaluation. The following snippets are illustrative implementation patterns, not verified production code or evidence that every component was implemented. Supporting functions, dependencies, authentication and configuration are required.
@@ -171,10 +164,6 @@ flowchart TD
     L --> M[Customer response]
 ```
 Cross-cutting controls: centralized Jenkins DevSecOps, AI evaluations, audit logging, monitoring, cost governance and restricted release identities. All model-bound payloads require privacy validation, including retrieved documents and tool outputs.
-<<<<<<< HEAD
 
 ## Final interview reminder
-=======
-Final interview reminder
->>>>>>> e6fc5087c55746e2429f59ac5742c45f0686b22d
 My contribution was from enterprise architecture, infrastructure, DevSecOps and AI platform evaluation. Describe specific components as implemented only if you can substantiate that experience. Do not claim production deployment, measured evaluation results or realized savings based on these examples.
