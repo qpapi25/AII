@@ -1,4 +1,4 @@
-# ADCB — Enterprise Agentic AI Control Tower
+#  Enterprise Agentic AI Control Tower
 
 **Proposed architecture, technical follow-up and implementation guide**
 
@@ -8,7 +8,7 @@
 
 Hi,
 
-Thank you for your time and the valuable technical discussion today. I appreciate the opportunity to understand ADCB's existing Agentic AI ecosystem, particularly the operational challenges associated with managing more than 200 agents across 75 production use cases.
+Thank you for your time and the valuable technical discussion today. I appreciate the opportunity to understand BANK's existing Agentic AI ecosystem, particularly the operational challenges associated with managing more than 200 agents across 75 production use cases.
 
 Following our discussion, I wanted to share a structured technical proposal outlining how I would approach the design and implementation of a centralized Agentic AI Control Tower using the existing Azure technology stack.
 
@@ -33,7 +33,7 @@ Satheesh
 
 ### 1. Scope and assumptions
 
-The interview described 75 production use cases, 200+ agents, five engineers, Azure AKS and Azure Container Apps, Grafana, Dynatrace, Arize Phoenix, Azure Log Analytics and Application Insights. The following is a proposed design, not a claim of access to or implementation in ADCB's environment. Validate existing integrations, licensing, data residency, network connectivity and telemetry coverage before implementation. Code is illustrative and untested against the bank's environment. Prometheus and LiteLLM are optional proposed components, not confirmed existing services.
+The interview described 75 production use cases, 200+ agents, five engineers, Azure AKS and Azure Container Apps, Grafana, Dynatrace, Arize Phoenix, Azure Log Analytics and Application Insights. The following is a proposed design, not a claim of access to or implementation in BANKS's environment. Validate existing integrations, licensing, data residency, network connectivity and telemetry coverage before implementation. Code is illustrative and untested against the bank's environment. Prometheus and LiteLLM are optional proposed components, not confirmed existing services.
 
 ### 2. Architecture
 
@@ -155,7 +155,7 @@ These figures are an interview scenario, not verified production measurements. D
 
 ### 6. Incident story — incorrect loan eligibility
 
-Suppose the agent passes monthly income to an API expecting annual income. The API responds successfully, but the business decision is wrong. This is a hypothetical root cause, not a confirmed ADCB incident.
+Suppose the agent passes monthly income to an API expecting annual income. The API responds successfully, but the business decision is wrong. This is a hypothetical root cause, not a confirmed BANK's incident.
 
 ```mermaid
 sequenceDiagram
