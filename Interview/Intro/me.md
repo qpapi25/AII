@@ -50,12 +50,6 @@ My current interest is in productionizing enterprise AI applications through sec
 
 Having worked in Singapore for several years, I believe this is the right time to broaden my global exposure and take on new professional challenges.
 
-The opportunity at ADCB aligns well with my banking, cloud and DevSecOps experience, as well as my passion for AI technologies. 
-
-I am excited about relocating to Abu Dhabi and contributing to ADCB's AI transformation journey.
-
-That's a brief overview of my professional background. Thank you for your time, patience and the opportunity to share my experience with you.
-
 
 
 
