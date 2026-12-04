@@ -1,7 +1,7 @@
 
 # Jenkins Shared Library — Mandatory Security Governance
 
-## 1. Interview Answer — Natural Conversation
+## 1. Interview Answer 
 
 Since we operate in a shared services model, we support multiple application teams through a centralized Jenkins platform.
 
