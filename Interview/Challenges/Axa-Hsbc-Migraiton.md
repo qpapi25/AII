@@ -1,5 +1,6 @@
 AXA to HSBC Life — Migration Achievement
-Interview script (approximately two minutes)
+
+
 One of my major achievements at HSBC Life was supporting the technology transformation following the acquisition of AXA Singapore. The objective was to migrate business-critical insurance applications into the HSBC environment while maintaining business continuity, security and regulatory compliance.
 
 One of the biggest challenges was not just technical complexity but also the resource and knowledge gap. Following the acquisition, most of the experienced employees in our team left the organization. We had to continue supporting production systems while delivering migration activities within the Transitional Service Agreement (TSA) timelines.
