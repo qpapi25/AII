@@ -6,36 +6,7 @@
 
 ---
 
-## 1. Introduction — Professional Overview
-
-First of all, thank you for giving me this opportunity
-to introduce myself.
-
-I have around **16 years of experience** in enterprise
-infrastructure, solution architecture, cloud engineering,
-DevOps and platform modernization, primarily within
-banking, insurance and financial services.
-
-Currently, I am working with HSBC Life in Singapore.
-Prior to HSBC, I worked with AXA Insurance,
-Standard Chartered Bank, Citi and LIC of India.
-
-Throughout my career, I have continuously evolved
-with emerging technologies.
-
-I started with traditional infrastructure and system
-administration, gradually transitioned into DevOps,
-cloud architecture and automation, and more recently,
-I have been exploring Generative AI and Agentic AI
-platform engineering.
-
-My core strength is understanding business requirements
-and translating them into secure, scalable, reliable
-and automated enterprise technology solutions.
-
----
-
-## 2. My Career Journey
+## 1. Introduction — My Career Journey
 
 ```mermaid
 flowchart LR
@@ -66,7 +37,7 @@ flowchart LR
 
 ---
 
-## 3. LIC of India — Building My Technical Foundation
+## 2. LIC of India — Building My Technical Foundation
 
 ### Infrastructure Engineering
 
@@ -96,7 +67,7 @@ reliability in an enterprise environment.
 
 ---
 
-## 4. Citi — Transition into DevOps and SRE
+## 3. Citi — Transition into DevOps and SRE
 
 ### From Infrastructure Management to Automation
 
@@ -134,7 +105,7 @@ expertise and my leadership capabilities.
 
 ---
 
-## 5. Standard Chartered — Solution Architecture
+## 4. Standard Chartered — Solution Architecture
 ## and Cloud Innovation
 
 ### From DevOps to Enterprise Cloud Architecture
@@ -185,7 +156,7 @@ where it can deliver business value.
 
 ---
 
-## 6. AXA Insurance / HSBC Life — Current Experience
+## 5. AXA Insurance / HSBC Life — Current Experience
 
 ### Enterprise Cloud Transformation
 
@@ -216,7 +187,7 @@ resilient and compliant infrastructure.
 
 ---
 
-## 7. Current Roles and Responsibilities
+## 6. Current Roles and Responsibilities
 
 ### Enterprise Infrastructure Solution Delivery
 
@@ -273,7 +244,7 @@ deployment consistency and operational resilience.
 
 ---
 
-## 8. Current Technology Landscape
+## 7. Current Technology Landscape
 
 ```mermaid
 flowchart TD
@@ -324,7 +295,7 @@ flowchart TD
 
 ---
 
-## 9. Transition into Generative AI and Agentic AI
+## 8. Transition into Generative AI and Agentic AI
 
 ### Continuing My Technology Evolution
 
@@ -361,7 +332,7 @@ of enterprise AI platform engineering.
 
 ---
 
-## 10. My Focus on Enterprise AI Platform Engineering
+## 9. My Focus on Enterprise AI Platform Engineering
 
 ```mermaid
 flowchart TD
@@ -414,7 +385,7 @@ AI adoption.
 
 ---
 
-## 11. Continuous Learning and Professional Development
+## 10. Continuous Learning and Professional Development
 
 Throughout my career, I have always believed
 in continuously upgrading my technical knowledge.
@@ -432,7 +403,7 @@ computing capabilities.
 
 ---
 
-## 12. Why I Am Looking for a New Opportunity
+## 11. Why I Am Looking for a New Opportunity
 
 Having worked in Singapore for several years,
 I believe this is the right time to broaden
@@ -456,7 +427,7 @@ to continue developing my career.
 
 ---
 
-## 13. My Core Professional Strengths
+## 12. My Core Professional Strengths
 
 | Strength | Business Value |
 |---|---|
